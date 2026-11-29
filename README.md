@@ -3,7 +3,7 @@
 Sitio web de la pastelería: catálogo, carrito, checkout, blog, contacto y panel de administración.
 El front habla con la API REST en Spring Boot; ver repositorio del backend y cómo levantarla ahí.
 
-- API: <https://github.com/Nariyato/pasteleria-1000-sabores-api>
+- API: [https://github.com/Nariyato/pasteleria-1000-sabores-api](https://github.com/Nariyato/pasteleria-1000-sabores-api)
 
 ## Requisitos
 
@@ -34,26 +34,26 @@ Abre la URL que muestra la consola (normalmente http://localhost:5173).
 
 ## Scripts
 
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de producción en `dist/` |
-| `npm run preview` | Vista previa del build |
-| `npm run test` | Vitest en modo observador |
+| Comando                   | Qué hace                                 |
+| ------------------------- | ----------------------------------------- |
+| `npm run dev`           | Servidor de desarrollo                    |
+| `npm run build`         | Build de producción en `dist/`         |
+| `npm run preview`       | Vista previa del build                    |
+| `npm run test`          | Vitest en modo observador                 |
 | `npm run test:coverage` | Vitest una vez + reporte en `coverage/` |
-| `npm run lint` | ESLint |
+| `npm run lint`          | ESLint                                    |
 
 ## Usuarios de prueba
 
 Requieren la API con datos semilla (mismos correos que en el README del backend):
 
-| Correo | Contraseña | Uso |
-|---|---|---|
-| admin@duoc.cl | admin123 | Panel `/admin` completo |
-| vendedor@pasteleria.cl | vendedor123 | Panel: productos y órdenes |
-| rosa@gmail.com | 1234 | Cliente (descuento 50 %) |
-| pedro@gmail.com | 1234 | Cliente (código FELICES50) |
-| camila@duocuc.cl | 1234 | Cliente Duoc (torta cumpleaños si corresponde) |
+| Correo                 | Contraseña | Uso                                             |
+| ---------------------- | ----------- | ----------------------------------------------- |
+| admin@duoc.cl          | admin123    | Panel `/admin` completo                       |
+| vendedor@pasteleria.cl | vendedor123 | Panel: productos y órdenes                     |
+| rosa@gmail.com         | 1234        | Cliente (descuento 50 %)                        |
+| pedro@gmail.com        | 1234        | Cliente (código FELICES50)                     |
+| camila@duocuc.cl       | 1234        | Cliente Duoc (torta cumpleaños si corresponde) |
 
 La sesión guarda JWT en `localStorage` (`pms_token`, `pms_refresh`). El carrito sigue en `localStorage` por usuario.
 
