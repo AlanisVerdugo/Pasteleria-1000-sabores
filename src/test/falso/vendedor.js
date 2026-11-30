@@ -5,7 +5,7 @@ import { usuariosRepo } from './almacen'
 export function agregarVendedor() {
   return usuariosRepo.agregar({
     run: '99999999K', nombre: 'Vale', apellidos: 'Vendedora', email: 'vendedor@pasteleria.cl',
-    password: 'vendedor123', fechaNacimiento: '1995-05-05', rol: 'vendedor', codigoDescuento: null,
+    password: 'vendedor1', fechaNacimiento: '1995-05-05', rol: 'vendedor', codigoDescuento: null,
     fechaRegistro: '2026-11-16',
   })
 }

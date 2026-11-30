@@ -6,6 +6,7 @@ import { useListado } from '../../hooks/useListado'
 import { calcularEdad, calcularDescuento, esCumpleanos } from '../../utils/descuentos'
 import { formatearFecha } from '../../utils/formato'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
+import { etiquetaRol } from '../../utils/admin/rolesUsuario'
 
 // Mostrar usuario (/admin/usuarios/:id): datos + beneficios calculados (D6/D7)
 function UsuarioDetalle() {
@@ -50,7 +51,7 @@ function UsuarioDetalle() {
                 {u.fechaNacimiento ? `${formatearFecha(u.fechaNacimiento)} (${calcularEdad(u.fechaNacimiento)} años)` : '—'}
               </li>
               <li><strong>Teléfono:</strong> {u.telefono || '—'}</li>
-              <li><strong>Rol:</strong> {u.rol === 'admin' ? 'Administrador' : 'Cliente'}</li>
+              <li><strong>Rol:</strong> {etiquetaRol(u.rol)}</li>
               <li><strong>Tipo:</strong> {u.esDuoc ? 'Estudiante Duoc UC' : 'Normal'}</li>
               <li><strong>Registrado el:</strong> {u.fechaRegistro ? formatearFecha(u.fechaRegistro) : '—'}</li>
             </ul>

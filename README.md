@@ -50,7 +50,7 @@ Requieren la API con datos semilla (mismos correos que en el README del backend)
 | Correo                 | Contraseña | Uso                                             |
 | ---------------------- | ----------- | ----------------------------------------------- |
 | admin@duoc.cl          | admin123    | Panel `/admin` completo                       |
-| vendedor@pasteleria.cl | vendedor123 | Panel: productos y órdenes                     |
+| vendedor@pasteleria.cl | vendedor1   | Panel: productos y órdenes                     |
 | rosa@gmail.com         | 1234        | Cliente (descuento 50 %)                        |
 | pedro@gmail.com        | 1234        | Cliente (código FELICES50)                     |
 | camila@duocuc.cl       | 1234        | Cliente Duoc (torta cumpleaños si corresponde) |

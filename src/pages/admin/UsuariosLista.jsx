@@ -7,6 +7,7 @@ import { CODIGO_FELICES } from '../../utils/constantes'
 import { useAuth } from '../../context/AuthContext'
 import { useListado } from '../../hooks/useListado'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
+import { badgeRol } from '../../utils/admin/rolesUsuario'
 import ModalConfirmar from '../../components/admin/ModalConfirmar'
 
 
@@ -78,6 +79,7 @@ function UsuariosLista() {
               <option value="">Todos los roles</option>
               <option value="cliente">Clientes</option>
               <option value="admin">Administradores</option>
+              <option value="vendedor">Vendedores</option>
             </Form.Select>
           </div>
         </div>
@@ -94,13 +96,14 @@ function UsuariosLista() {
                 const soyYo = u.id === yo?.id
                 const dias = diasParaCumpleanos(u.fechaNacimiento)
                 const beneficios = beneficiosDe(u)
+                const { badge, variant } = badgeRol(u.rol)
                 return (
                   <tr key={u.id} data-testid="fila-usuario">
                     <td>{u.id}</td>
                     <td>{u.nombre} {u.apellidos} {soyYo && <Badge bg="info">Tú</Badge>}</td>
                     <td>{u.email}</td>
                     <td>{u.run}</td>
-                    <td>{u.rol === 'admin' ? <Badge bg="dark">Admin</Badge> : <Badge bg="secondary">Cliente</Badge>}</td>
+                    <td><Badge bg={variant}>{badge}</Badge></td>
                     <td>{u.esDuoc ? <Badge bg="warning" text="dark">Duoc UC</Badge> : 'Normal'}</td>
                     <td>{u.fechaNacimiento ? calcularEdad(u.fechaNacimiento) : '—'}</td>
                     <td>{beneficios.length > 0 ? beneficios.map((b) => <Badge key={b} bg="light" text="dark" className="me-1">{b}</Badge>) : '—'}</td>
