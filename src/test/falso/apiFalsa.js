@@ -21,6 +21,19 @@ import {
 
 export const EVENTO_SESION_EXPIRADA = 'pms:sesion-expirada'
 
+const MAX_DESTACADOS = 4
+const MSG_CUPO_DESTACADOS =
+  'No pueden haber más de 4 productos destacados. Edita otro producto y desmarca «Destacado» para liberar un cupo.'
+
+function validarCupoDestacado(body, codigoExistente) {
+  if (!body.destacado) return null
+  const actual = codigoExistente ? productosRepo.buscarPorId(codigoExistente) : null
+  if (actual?.destacado) return null
+  const destacados = productosRepo.listar().filter((p) => p.destacado).length
+  if (destacados >= MAX_DESTACADOS) return rechazar(409, MSG_CUPO_DESTACADOS)
+  return null
+}
+
 export const guardarTokens = ({ accessToken, refreshToken }) => {
   localStorage.setItem('pms_token', accessToken)
   localStorage.setItem('pms_refresh', refreshToken)
@@ -276,6 +289,8 @@ const rutasPost = async (path, body, config) => {
     if (denegado) return denegado
     const existe = productosRepo.buscarPorId(body.codigo)
     if (existe) return rechazar(409, `Ya existe un producto con el código ${body.codigo}`)
+    const cupo = validarCupoDestacado(body, null)
+    if (cupo) return cupo
     return { data: productosRepo.agregar({ activo: true, oferta: 0, destacado: false, ...body }) }
   }
 
@@ -400,6 +415,8 @@ const rutasPut = async (path, body, config) => {
     if (denegado) return denegado
     const codigo = path.slice('/productos/'.length)
     if (!productosRepo.buscarPorId(codigo)) return rechazar(404, 'Producto no encontrado')
+    const cupo = validarCupoDestacado(body, codigo)
+    if (cupo) return cupo
     return { data: productosRepo.actualizar(codigo, body) }
   }
 
@@ -453,7 +470,15 @@ const rutasDelete = async (path, config) => {
     const denegado = exigeRol(usuario, ['admin'])
     if (denegado) return denegado
     const codigo = path.slice('/productos/'.length)
-    if (!productosRepo.buscarPorId(codigo)) return rechazar(404, 'Producto no encontrado')
+    const producto = productosRepo.buscarPorId(codigo)
+    if (!producto) return rechazar(404, 'Producto no encontrado')
+    const tieneVentas = boletasRepo.listar().some((b) => (b.items ?? []).some((i) => i.codigo === codigo))
+    if (tieneVentas) {
+      return rechazar(
+        409,
+        `No se puede eliminar el producto ${producto.nombre} porque tiene ventas registradas`,
+      )
+    }
     productosRepo.eliminar(codigo)
     return { data: null }
   }

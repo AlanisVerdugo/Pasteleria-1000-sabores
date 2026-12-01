@@ -9,6 +9,27 @@ import { STOCK_CRITICO } from '../../utils/constantes'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
 import ModalConfirmar from '../../components/admin/ModalConfirmar'
 
+const tieneVentasRegistradas = (mensaje) => /ventas registradas/i.test(mensaje ?? '')
+
+/** Cuerpo PUT alineado con ProductoRequest (desactivar sin ir al editor). */
+function productoParaApi(p) {
+  return {
+    codigo: p.codigo,
+    nombre: p.nombre,
+    descripcion: p.descripcion ?? '',
+    categoriaId: p.categoriaId,
+    precio: p.precio,
+    stock: p.stock,
+    oferta: p.oferta ?? 0,
+    destacado: p.destacado ?? false,
+    activo: false,
+    forma: p.forma ?? null,
+    permiteMensaje: p.permiteMensaje ?? false,
+    imagen: p.imagen,
+    tamanos: p.tamanos ?? [],
+  }
+}
+
 async function cargarProductos() {
   const [productos, categorias] = await Promise.all([productosService.listarTodos(), categoriasService.listar()])
   return { productos, categorias }
@@ -29,6 +50,7 @@ function ProductosLista() {
   const [texto, setTexto] = useState('')
   const [categoriaId, setCategoriaId] = useState('')
   const [aEliminar, setAEliminar] = useState(null) // producto elegido para eliminar (abre el Modal)
+  const [aDesactivar, setADesactivar] = useState(null) // ventas impedían borrar: ofrecer desactivar
   const [mensaje, setMensaje] = useState(location.state?.mensaje ?? '')
   const [errorAccion, setErrorAccion] = useState('')
 
@@ -44,15 +66,36 @@ function ProductosLista() {
   )
 
   const eliminar = async () => {
+    const producto = aEliminar
+    setAEliminar(null)
     try {
-      await productosService.eliminar(aEliminar.codigo)
-      setMensaje(`Se eliminó "${aEliminar.nombre}"`)
+      await productosService.eliminar(producto.codigo)
+      setMensaje(`Se eliminó "${producto.nombre}"`)
+      setErrorAccion('')
+      recargar()
+    } catch (err) {
+      if (tieneVentasRegistradas(err.message)) {
+        setADesactivar(producto)
+        setErrorAccion('')
+      } else {
+        setErrorAccion(err.message)
+      }
+    }
+  }
+
+  const desactivar = async () => {
+    const producto = aDesactivar
+    setADesactivar(null)
+    try {
+      await productosService.actualizar(producto.codigo, productoParaApi(producto))
+      setMensaje(
+        `"${producto.nombre}" se desactivó: ya no se vende en la tienda, pero se mantiene en el historial de ventas.`,
+      )
       setErrorAccion('')
       recargar()
     } catch (err) {
       setErrorAccion(err.message)
     }
-    setAEliminar(null)
   }
 
   return (
@@ -115,8 +158,14 @@ function ProductosLista() {
                       <>
                         <Link to={`/admin/productos/${p.codigo}/editar`} className="btn btn-sm btn-outline-primary me-1"
                           aria-label={`Editar ${p.nombre}`}><i className="bi bi-pencil"></i></Link>
-                        <button type="button" className="btn btn-sm btn-outline-danger"
-                          aria-label={`Eliminar ${p.nombre}`} onClick={() => setAEliminar(p)}>
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${p.activo ? 'btn-outline-danger' : 'btn-outline-secondary'}`}
+                          aria-label={p.activo ? `Eliminar ${p.nombre}` : `${p.nombre}: ya está desactivado`}
+                          title={p.activo ? undefined : 'Este producto ya está desactivado'}
+                          disabled={!p.activo}
+                          onClick={() => setAEliminar(p)}
+                        >
                           <i className="bi bi-trash"></i>
                         </button>
                       </>
@@ -135,6 +184,20 @@ function ProductosLista() {
         mensaje={`¿Seguro que quieres eliminar "${aEliminar?.nombre}"? Esta acción no se puede deshacer.`}
         onConfirmar={eliminar}
         onCancelar={() => setAEliminar(null)}
+      />
+
+      <ModalConfirmar
+        mostrar={Boolean(aDesactivar)}
+        titulo="No se puede eliminar"
+        mensaje={
+          `"${aDesactivar?.nombre}" tiene ventas registradas y no puede borrarse del sistema. `
+          + '¿Quieres desactivarlo para que deje de mostrarse en la tienda? '
+          + 'Seguirá apareciendo en boletas y reportes anteriores.'
+        }
+        textoConfirmar="Desactivar producto"
+        variantConfirmar="warning"
+        onConfirmar={desactivar}
+        onCancelar={() => setADesactivar(null)}
       />
     </>
   )

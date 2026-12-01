@@ -15,11 +15,13 @@ function ProductoEditor() {
 
   // useCallback: la función solo cambia si cambia el código de la URL
   const cargar = useCallback(async () => {
-    const [categorias, producto] = await Promise.all([
+    const [categorias, producto, todos] = await Promise.all([
       categoriasService.listar(),
       codigo ? productosService.obtenerPorId(codigo) : null,
+      productosService.listarTodos(),
     ])
-    return { categorias, producto }
+    const codigosDestacados = todos.filter((p) => p.destacado).map((p) => p.codigo)
+    return { categorias, producto, codigosDestacados }
   }, [codigo])
   const { datos, cargando, error } = useListado(cargar, null)
 
@@ -57,7 +59,13 @@ function ProductoEditor() {
           <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver
         </Link>
       </EncabezadoAdmin>
-      <ProductoForm inicial={datos.producto} categorias={datos.categorias} esEdicion={esEdicion} onGuardar={guardar} />
+      <ProductoForm
+        inicial={datos.producto}
+        categorias={datos.categorias}
+        codigosDestacados={datos.codigosDestacados}
+        esEdicion={esEdicion}
+        onGuardar={guardar}
+      />
     </>
   )
 }

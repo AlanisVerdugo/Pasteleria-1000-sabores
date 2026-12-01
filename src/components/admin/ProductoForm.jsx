@@ -5,6 +5,9 @@ import { validarProducto } from '../../utils/admin/validacionesAdmin'
 import { achicarImagen } from '../../utils/imagen'
 
 const IMAGEN_POR_DEFECTO = '/img/logo-pasteleria-1000-sabores.png'
+const MAX_DESTACADOS = 4
+const MSG_CUPO_DESTACADOS =
+  'No pueden haber más de 4 productos destacados. Edita otro producto y desmarca «Destacado» para liberar un cupo.'
 // Tamaños que reciben las tortas nuevas (los mismos de las semillas)
 const TAMANOS_BASE = [
   { id: 'chica', personas: 8, extra: 0 },
@@ -24,6 +27,7 @@ const aValores = (p) => ({
   forma: p?.forma ?? '',
   imagen: p?.imagen ?? '',
   permiteMensaje: p?.permiteMensaje ?? false,
+  destacado: p?.destacado ?? false,
   activo: p?.activo ?? true,
 })
 
@@ -31,10 +35,25 @@ const aValores = (p) => ({
 // - inicial: el producto a editar (o nada si es nuevo)
 // - esEdicion: bloquea el código, que es el id del producto
 // - onGuardar(producto): función async del padre que llama al service
-function ProductoForm({ inicial, categorias, esEdicion = false, onGuardar }) {
+function ProductoForm({ inicial, categorias, codigosDestacados = [], esEdicion = false, onGuardar }) {
   const { valores, errores, manejarCambio, manejarEnvio, establecer } = useFormulario(aValores(inicial), validarProducto)
   const [errorGeneral, setErrorGeneral] = useState('')
+  const [avisoDestacado, setAvisoDestacado] = useState('')
   const [guardando, setGuardando] = useState(false)
+
+  const codigoPropio = esEdicion ? inicial?.codigo : null
+  const cuposUsados = codigosDestacados.filter((c) => c !== codigoPropio).length
+  const cupoDestacadoLleno = cuposUsados >= MAX_DESTACADOS
+
+  const cambiarDestacado = (e) => {
+    const { checked } = e.target
+    if (checked && cupoDestacadoLleno) {
+      setAvisoDestacado(MSG_CUPO_DESTACADOS)
+      return
+    }
+    setAvisoDestacado('')
+    manejarCambio(e)
+  }
 
   const cambiarImagen = async (e) => {
     const archivo = e.target.files[0]
@@ -48,6 +67,10 @@ function ProductoForm({ inicial, categorias, esEdicion = false, onGuardar }) {
   }
 
   const guardar = async (v) => {
+    if (v.destacado && cupoDestacadoLleno) {
+      setAvisoDestacado(MSG_CUPO_DESTACADOS)
+      return
+    }
     // Del texto del formulario a la forma del producto del Contrato (4.2)
     const producto = {
       codigo: v.codigo.trim().toUpperCase(),
@@ -61,6 +84,7 @@ function ProductoForm({ inicial, categorias, esEdicion = false, onGuardar }) {
       tamanos: v.forma ? (inicial?.tamanos?.length ? inicial.tamanos : TAMANOS_BASE) : [],
       imagen: v.imagen.trim() || IMAGEN_POR_DEFECTO,
       permiteMensaje: v.permiteMensaje,
+      destacado: v.destacado,
       activo: v.activo,
     }
     setGuardando(true)
@@ -133,6 +157,18 @@ function ProductoForm({ inicial, categorias, esEdicion = false, onGuardar }) {
           </Col>
         )}
 
+        <Col md={12}>
+          <Form.Check type="checkbox" id="prod-destacado" name="destacado" label="Destacado (aparece en el inicio)"
+            checked={valores.destacado} onChange={cambiarDestacado} />
+          {avisoDestacado && (
+            <Form.Text className="text-danger d-block mt-1">{avisoDestacado}</Form.Text>
+          )}
+          {!avisoDestacado && cupoDestacadoLleno && !valores.destacado && (
+            <Form.Text className="text-muted d-block mt-1">
+              Ya hay {MAX_DESTACADOS} productos destacados ({cuposUsados}/{MAX_DESTACADOS} cupos).
+            </Form.Text>
+          )}
+        </Col>
         <Col md={6}>
           <Form.Check type="checkbox" id="prod-permiteMensaje" name="permiteMensaje" label="Permite mensaje personalizado"
             checked={valores.permiteMensaje} onChange={manejarCambio} />

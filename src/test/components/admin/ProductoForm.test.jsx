@@ -7,6 +7,7 @@ import { achicarImagen } from '../../../utils/imagen'
 vi.mock('../../../utils/imagen', () => ({ achicarImagen: vi.fn() }))
 
 const CATEGORIAS = [{ id: 1, nombre: 'Tortas Cuadradas' }, { id: 2, nombre: 'Tortas Circulares' }]
+const CUATRO_DESTACADOS = ['TC001', 'TT002', 'PSA001', 'TE001']
 const TORTA = {
   codigo: 'TC001', nombre: 'Torta Cuadrada de Chocolate', categoriaId: 1, descripcion: 'Rica', precio: 45000,
   stock: 10, oferta: 10, forma: 'cuadrada', tamanos: [{ id: 'chica', personas: 8, extra: 0 }],
@@ -46,7 +47,7 @@ describe('ProductoForm', () => {
     const producto = onGuardar.mock.calls[0][0]
     expect(producto).toMatchObject({
       codigo: 'TC003', nombre: 'Torta de Lúcuma', categoriaId: 2, precio: 42000, stock: 6, oferta: 0,
-      forma: 'circular', activo: true, imagen: '/img/logo-pasteleria-1000-sabores.png',
+      forma: 'circular', destacado: false, activo: true, imagen: '/img/logo-pasteleria-1000-sabores.png',
     })
     expect(producto.tamanos).toHaveLength(3) // una torta nueva recibe los 3 tamaños base
   })
@@ -89,5 +90,28 @@ describe('ProductoForm', () => {
     render(<ProductoForm categorias={CATEGORIAS} onGuardar={vi.fn()} />)
     await userEvent.upload(screen.getByLabelText('…o sube una foto'), new File(['x'], 't.png', { type: 'image/png' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('El archivo debe ser una imagen')
+  })
+
+  test('con 4 destacados no deja marcar otro y muestra el aviso', async () => {
+    render(<ProductoForm categorias={CATEGORIAS} codigosDestacados={CUATRO_DESTACADOS} onGuardar={vi.fn()} />)
+    await userEvent.click(screen.getByLabelText(/Destacado/))
+    expect(screen.getByText(/No pueden haber más de 4 productos destacados/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Destacado/)).not.toBeChecked()
+  })
+
+  test('un producto ya destacado puede seguir marcado aunque haya 4 cupos', async () => {
+    const onGuardar = vi.fn().mockResolvedValue()
+    render(
+      <ProductoForm
+        inicial={{ ...TORTA, destacado: true }}
+        categorias={CATEGORIAS}
+        codigosDestacados={CUATRO_DESTACADOS}
+        esEdicion
+        onGuardar={onGuardar}
+      />,
+    )
+    expect(screen.getByLabelText(/Destacado/)).toBeChecked()
+    await userEvent.click(screen.getByRole('button', { name: /Guardar cambios/ }))
+    expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ destacado: true }))
   })
 })

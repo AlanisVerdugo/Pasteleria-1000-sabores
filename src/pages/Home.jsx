@@ -32,7 +32,7 @@ function Home() {
     const [ofertas, setOfertas] = useState([])
 
     useEffect(() => {
-        productosService.listarDestacados().then(setDestacados)
+        productosService.listarDestacados().then((lista) => setDestacados(lista.slice(0, 4)))
         productosService.listarOfertas().then((lista) => setOfertas(lista.slice(0, 3)))
     }, [])
 

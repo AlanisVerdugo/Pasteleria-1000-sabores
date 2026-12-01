@@ -66,6 +66,27 @@ describe('ProductosLista', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar')
   })
 
+  test('si tiene ventas, ofrece desactivar en lugar de borrar', async () => {
+    const user = userEvent.setup()
+    renderConProviders(<ProductosLista />, { usuario: ADMIN })
+    const filas = await screen.findAllByTestId('fila-producto')
+    const tc001 = filas.find((f) => f.textContent.includes('TC001'))
+    await user.click(within(tc001).getByRole('button', { name: /Eliminar Torta Cuadrada de Chocolate/ }))
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+
+    expect(await screen.findByText(/tiene ventas registradas/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Desactivar producto' }))
+
+    expect(await screen.findByText(/se desactivó/i)).toBeInTheDocument()
+    const actualizada = (await screen.findAllByTestId('fila-producto'))
+      .find((f) => f.textContent.includes('TC001'))
+    expect(within(actualizada).getByText('Inactivo')).toBeInTheDocument()
+    expect(screen.getAllByTestId('fila-producto')).toHaveLength(16)
+    const btnEliminar = within(actualizada).getByRole('button', { name: /ya está desactivado/i })
+    expect(btnEliminar).toBeDisabled()
+    expect(btnEliminar).toHaveAttribute('title', 'Este producto ya está desactivado')
+  })
+
   test('si eliminar falla, muestra el error', async () => {
     vi.spyOn(productosService, 'eliminar').mockRejectedValue(new Error('No encontrado'))
     const user = userEvent.setup()
