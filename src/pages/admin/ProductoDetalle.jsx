@@ -8,6 +8,7 @@ import { formatearPrecio } from '../../utils/formato'
 import { precioConOferta } from '../../utils/descuentos'
 import { STOCK_CRITICO } from '../../utils/constantes'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
+import { useTituloDocumento } from '../../hooks/useTituloDocumento'
 
 // Mostrar producto (/admin/productos/:codigo): todos sus datos, sin editar
 function ProductoDetalle() {
@@ -19,6 +20,8 @@ function ProductoDetalle() {
     return { producto, categoria }
   }, [codigo])
   const { datos, cargando, error } = useListado(cargar, null)
+
+  useTituloDocumento(cargando || error || !datos?.producto ? undefined : datos.producto.nombre)
 
   if (cargando) return <p>Cargando...</p>
   if (error) return <Alert variant="danger">{error}</Alert>

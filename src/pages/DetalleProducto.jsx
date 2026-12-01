@@ -13,6 +13,7 @@ import { useCarrito } from '../context/CarritoContext'
 import { useAuth } from '../context/AuthContext'
 import { precioConOferta } from '../utils/descuentos'
 import { formatearPrecio } from '../utils/formato'
+import { useTituloDocumento } from '../hooks/useTituloDocumento'
 
 function DetalleProducto() {
     const { codigo } = useParams()
@@ -26,6 +27,13 @@ function DetalleProducto() {
     const [cantidad, setCantidad] = useState(1)
     const [mensaje, setMensaje] = useState('')
     const [agregado, setAgregado] = useState(false)
+
+    const tituloPestaña = producto === undefined
+        ? undefined
+        : producto === null
+            ? 'Producto no encontrado'
+            : producto.nombre
+    useTituloDocumento(tituloPestaña)
 
     useEffect(() => {
         productosService.obtenerPorId(codigo).then((p) => {

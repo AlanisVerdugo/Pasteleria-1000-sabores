@@ -116,20 +116,56 @@ function ProductosLista() {
       {mensaje && <Alert variant="success" onClose={() => setMensaje('')} dismissible>{mensaje}</Alert>}
       {errorAccion && <Alert variant="danger">{errorAccion}</Alert>}
 
-      <div className="adm-caja">
-        <div className="row g-2 mb-3">
+      <section className="adm-filtros" aria-labelledby="titulo-filtros-productos">
+        <div className="adm-filtros-cabecera">
+          <h2 id="titulo-filtros-productos" className="adm-filtros-titulo">
+            <i className="bi bi-sliders" aria-hidden="true"></i> Filtrar productos
+          </h2>
+          {(texto || categoriaId) && (
+            <button type="button" className="adm-filtro-limpiar" onClick={() => { setTexto(''); setCategoriaId('') }}>
+              <i className="bi bi-x-lg" aria-hidden="true"></i> Limpiar
+            </button>
+          )}
+        </div>
+        <div className="row g-3 align-items-end">
           <div className="col-md-7">
-            <Form.Control type="search" placeholder="Buscar por nombre o código..." aria-label="Buscar producto"
-              value={texto} onChange={(e) => setTexto(e.target.value)} />
+            <Form.Label htmlFor="filtro-buscar-producto" className="adm-filtro-etiqueta">Buscar</Form.Label>
+            <div className="adm-filtro-campo">
+              <i className="bi bi-search adm-filtro-icono" aria-hidden="true"></i>
+              <Form.Control
+                id="filtro-buscar-producto"
+                type="search"
+                className="adm-filtro-input"
+                placeholder="Nombre o código (ej. TC001)…"
+                aria-label="Buscar producto"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+              />
+            </div>
           </div>
           <div className="col-md-5">
-            <Form.Select aria-label="Filtrar por categoría" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
-              <option value="">Todas las categorías</option>
-              {datos.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </Form.Select>
+            <Form.Label htmlFor="filtro-categoria-producto" className="adm-filtro-etiqueta">Categoría</Form.Label>
+            <div className="adm-filtro-campo">
+              <i className="bi bi-tag adm-filtro-icono" aria-hidden="true"></i>
+              <Form.Select
+                id="filtro-categoria-producto"
+                className="adm-filtro-select"
+                aria-label="Filtrar por categoría"
+                value={categoriaId}
+                onChange={(e) => setCategoriaId(e.target.value)}
+              >
+                <option value="">Todas las categorías</option>
+                {datos.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              </Form.Select>
+            </div>
           </div>
         </div>
+        <p className="adm-filtros-resumen mb-0">
+          Mostrando <strong>{visibles.length}</strong> de {datos.productos.length} productos
+        </p>
+      </section>
 
+      <div className="adm-caja">
         {visibles.length === 0 ? (
           <p className="mb-0">No hay productos que coincidan con la búsqueda.</p>
         ) : (

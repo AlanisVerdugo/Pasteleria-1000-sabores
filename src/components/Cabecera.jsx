@@ -28,7 +28,7 @@ function Cabecera() {
           <Navbar.Collapse id="menu-principal">
             <Nav className="nav-underline mx-auto mb-2 mb-lg-0">
               <Nav.Link as={NavLink} to="/" end>Home</Nav.Link>
-              <Nav.Link as={NavLink} to="/productos">Productos</Nav.Link>
+              <Nav.Link as={NavLink} to="/productos">Catálogo</Nav.Link>
               <Nav.Link as={NavLink} to="/categorias">Categorías</Nav.Link>
               <Nav.Link as={NavLink} to="/ofertas">Ofertas</Nav.Link>
               <Nav.Link as={NavLink} to="/blog">Blog</Nav.Link>

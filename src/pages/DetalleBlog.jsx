@@ -4,10 +4,18 @@ import '../css/blog.css'
 import { blogService } from '../services/otrosService'
 import { formatearFecha } from '../utils/formato'
 import BotonesCompartir from '../components/BotonesCompartir'
+import { useTituloDocumento } from '../hooks/useTituloDocumento'
 
 function DetalleBlog() {
   const { id } = useParams() 
   const [articulo, setArticulo] = useState(undefined)
+
+  const tituloPestaña = articulo === undefined
+    ? undefined
+    : articulo === null
+      ? 'Artículo no encontrado'
+      : articulo.titulo
+  useTituloDocumento(tituloPestaña)
 
   useEffect(() => {
     blogService

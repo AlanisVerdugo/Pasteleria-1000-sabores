@@ -4,7 +4,7 @@ import { categoriasService } from '../services/categoriasService'
 // IDs de las categorías que se muestran en el panel de filtros
 const CATEGORIAS_FILTRO = [3, 4, 7, 6, 8] // Postres Individuales, Sin Azúcar, Vegana, Sin Gluten, Especiales
 
-function FiltrosCatalogo({ categoriaId, forma, personas, onCambiar, onLimpiar }) {
+function FiltrosCatalogo({ categoriaId, forma, personas, puedeLimpiar, onCambiar, onLimpiar }) {
     const [categorias, setCategorias] = useState([])
 
     useEffect(() => {
@@ -12,58 +12,75 @@ function FiltrosCatalogo({ categoriaId, forma, personas, onCambiar, onLimpiar })
     }, [])
 
     const categoriasAMostrar = categorias.filter((c) => CATEGORIAS_FILTRO.includes(c.id))
-
     return (
-        <div className="bg-white rounded-4 p-4 shadow-sm">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="mb-0" style={{ color: '#7B4B2A' }}>Filtros</h5>
-                <a href="#" className="small text-muted text-decoration-none" onClick={(e) => { e.preventDefault(); onLimpiar() }}>
-                    <i className="bi bi-x-lg"></i> Limpiar
-                </a>
+        <aside className="catalogo-filtros" aria-labelledby="catalogo-filtros-titulo">
+            <div className="catalogo-filtros-cabecera">
+                <h2 id="catalogo-filtros-titulo" className="catalogo-filtros-titulo">
+                    <i className="bi bi-sliders" aria-hidden="true"></i> Filtros
+                </h2>
+                {puedeLimpiar && (
+                    <button type="button" className="catalogo-filtro-limpiar" onClick={onLimpiar}>
+                        <i className="bi bi-x-lg" aria-hidden="true"></i> Limpiar
+                    </button>
+                )}
             </div>
 
-            <p className="text-uppercase small text-muted mb-2">Categorías</p>
-            {categoriasAMostrar.map((c) => (
-                <div className="form-check mb-2" key={c.id}>
-                    <input
-                        className="form-check-input"
-                        type="checkbox"
-                        id={`cat${c.id}`}
-                        checked={categoriaId === c.id}
-                        onChange={() => onCambiar('categoriaId', categoriaId === c.id ? undefined : c.id)}
-                    />
-                    <label className="form-check-label" htmlFor={`cat${c.id}`}>{c.nombre}</label>
+            <fieldset className="catalogo-filtros-grupo">
+                <p className="catalogo-filtros-leyenda">Categorías</p>
+                <div className="catalogo-filtros-checks">
+                    {categoriasAMostrar.map((c) => (
+                        <div className="form-check catalogo-filtros-check" key={c.id}>
+                            <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id={`cat${c.id}`}
+                                checked={categoriaId === c.id}
+                                onChange={() => onCambiar('categoriaId', categoriaId === c.id ? undefined : c.id)}
+                            />
+                            <label className="form-check-label" htmlFor={`cat${c.id}`}>{c.nombre}</label>
+                        </div>
+                    ))}
                 </div>
-            ))}
+            </fieldset>
 
-            <p className="text-uppercase small text-muted mb-2">Forma</p>
-            <div className="d-flex gap-2 mb-3">
-                <button
-                    type="button"
-                    className={`btn btn-sm rounded-pill ${forma === 'cuadrada' ? 'btn-secondary' : 'btn-outline-secondary'}`}
-                    onClick={() => onCambiar('forma', forma === 'cuadrada' ? undefined : 'cuadrada')}
-                >Cuadrada</button>
-                <button
-                    type="button"
-                    className={`btn btn-sm rounded-pill ${forma === 'circular' ? 'btn-secondary' : 'btn-outline-secondary'}`}
-                    onClick={() => onCambiar('forma', forma === 'circular' ? undefined : 'circular')}
-                >Circular</button>
-            </div>
-
-            <p className="text-uppercase small text-muted mb-2">Tamaño (Personas)</p>
-            {[8, 15, 25].map((n) => (
-                <div className="form-check mb-2" key={n}>
-                    <input
-                        className="form-check-input"
-                        type="checkbox"
-                        id={`tam${n}`}
-                        checked={personas === n}
-                        onChange={() => onCambiar('personas', personas === n ? undefined : n)}
-                    />
-                    <label className="form-check-label" htmlFor={`tam${n}`}>{n} Personas</label>
+            <fieldset className="catalogo-filtros-grupo">
+                <p className="catalogo-filtros-leyenda">Forma</p>
+                <div className="catalogo-filtros-chips">
+                    <button
+                        type="button"
+                        className={`catalogo-filtro-chip ${forma === 'cuadrada' ? 'activo' : ''}`}
+                        onClick={() => onCambiar('forma', forma === 'cuadrada' ? undefined : 'cuadrada')}
+                    >
+                        <i className="bi bi-square" aria-hidden="true"></i> Cuadrada
+                    </button>
+                    <button
+                        type="button"
+                        className={`catalogo-filtro-chip ${forma === 'circular' ? 'activo' : ''}`}
+                        onClick={() => onCambiar('forma', forma === 'circular' ? undefined : 'circular')}
+                    >
+                        <i className="bi bi-circle" aria-hidden="true"></i> Circular
+                    </button>
                 </div>
-            ))}
-        </div>
+            </fieldset>
+
+            <fieldset className="catalogo-filtros-grupo catalogo-filtros-grupo-ultimo">
+                <p className="catalogo-filtros-leyenda">Tamaño (personas)</p>
+                <div className="catalogo-filtros-checks">
+                    {[8, 15, 25].map((n) => (
+                        <div className="form-check catalogo-filtros-check" key={n}>
+                            <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id={`tam${n}`}
+                                checked={personas === n}
+                                onChange={() => onCambiar('personas', personas === n ? undefined : n)}
+                            />
+                            <label className="form-check-label" htmlFor={`tam${n}`}>{n} personas</label>
+                        </div>
+                    ))}
+                </div>
+            </fieldset>
+        </aside>
     )
 }
 

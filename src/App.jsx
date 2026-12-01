@@ -5,6 +5,7 @@ import AdminLayout from './layouts/AdminLayout'
 import RutaProtegida from './components/RutaProtegida'
 import RutaAdmin from './components/RutaAdmin'
 import SubirAlInicio from './components/SubirAlInicio'
+import TituloDocumento from './components/TituloDocumento'
 
 //tienda
 import Home from './pages/Home'
@@ -58,6 +59,7 @@ function InicioAdmin() {
 function App() {
   return (
     <>
+      <TituloDocumento />
       <SubirAlInicio />
       <Routes>
         {/* TIENDA */}

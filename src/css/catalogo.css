@@ -1,16 +1,211 @@
 
-/* Barra de búsqueda del catálogo: fila lupa + campo */
-.catalogo-buscador {
-    max-width: 350px;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    overflow: visible;
+/* ===== Encabezado y búsqueda del catálogo ===== */
+.catalogo-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
 }
 
-.catalogo-buscador .input-group-text,
-.catalogo-buscador .form-control {
-    min-height: 42px;
+.catalogo-titulo {
+    font-family: 'Caveat', cursive;
+    color: #7B4B2A;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    margin: 0 0 0.25rem;
+    line-height: 1.1;
+}
+
+.catalogo-subtitulo {
+    color: #8d6b5a;
+    margin: 0;
+    font-size: 1rem;
+}
+
+.catalogo-buscador {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 360px;
+    margin: 0;
+}
+
+.catalogo-buscador-icono {
+    position: absolute;
+    left: 0.9rem;
+    color: #8B4513;
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.catalogo-buscador-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.55rem 1rem 0.55rem 2.6rem;
+    border-radius: 999px;
+    border: 1px solid #ecd9cb;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(139, 69, 19, 0.08);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.catalogo-buscador-input:focus {
+    outline: none;
+    border-color: #e75480;
+    box-shadow: 0 0 0 3px rgba(231, 84, 128, 0.18);
+}
+
+/* ===== Panel lateral de filtros ===== */
+.catalogo-filtros {
+    background: linear-gradient(160deg, #fffaf8 0%, #fff5f0 100%);
+    border: 1px solid #f0ddd2;
+    border-radius: 20px;
+    padding: 1.15rem 1.2rem 1.25rem;
+    box-shadow: 0 4px 16px rgba(123, 75, 42, 0.07);
+}
+
+.catalogo-filtros-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed #ecd9cb;
+}
+
+.catalogo-filtros-titulo {
+    font-family: 'Caveat', cursive;
+    font-size: 1.65rem;
+    color: #7B4B2A;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    line-height: 1;
+}
+
+.catalogo-filtro-limpiar {
+    border: none;
+    background: #fff;
+    color: #B23A55;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    box-shadow: 0 0 0 1px #f5c4d0;
+}
+
+.catalogo-filtro-limpiar:hover {
+    background: #fff0f5;
+}
+
+.catalogo-filtros-grupo {
+    border: none;
+    margin: 0;
+    padding: 0.85rem 0 0;
+}
+
+.catalogo-filtros-grupo + .catalogo-filtros-grupo {
+    border-top: 1px dashed #f0e0d6;
+}
+
+.catalogo-filtros-grupo-ultimo {
+    padding-bottom: 0.15rem;
+}
+
+.catalogo-filtros-leyenda {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: #8B4513;
+    margin-bottom: 0.65rem;
+}
+
+.catalogo-filtros-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.catalogo-filtros-check .form-check-input {
+    border-color: #d9c4b8;
+    width: 1.05em;
+    height: 1.05em;
+    margin-top: 0.2em;
+}
+
+.catalogo-filtros-check .form-check-input:checked {
+    background-color: #8B4513;
+    border-color: #8B4513;
+}
+
+.catalogo-filtros-check .form-check-input:focus {
+    box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.2);
+}
+
+.catalogo-filtros-check .form-check-label {
+    color: #5D4037;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+
+.catalogo-filtros-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.catalogo-filtro-chip {
+    border: 1px solid #e0c9bc;
+    background: #fff;
+    color: #7B4B2A;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.catalogo-filtro-chip:hover {
+    border-color: #e75480;
+    color: #B23A55;
+}
+
+.catalogo-filtro-chip.activo {
+    background: #8B4513;
+    border-color: #8B4513;
+    color: #fff;
+}
+
+/* ===== Barra de resultados y orden ===== */
+.catalogo-resultados-barra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border: 1px solid #f0ddd2;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(123, 75, 42, 0.06);
+}
+
+.catalogo-resultados-conteo {
+    color: #6b5345;
+    font-size: 0.95rem;
 }
 
 /* Selecciona el contenedor de la imagen de cada tarjeta */
@@ -33,6 +228,15 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     /* transition hace que el movimiento y la sombra del :hover se vean suaves y no abruptos */
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+}
+
+.producto-card .card-body {
+    flex: 1 1 auto;
 }
 
 /* Selecciona la tarjeta SOLO cuando el mouse está encima */
@@ -46,9 +250,11 @@
 /* Selecciona la imagen de producto DENTRO de una tarjeta con clase producto-card */
 .producto-card .card-img-top {
     /* height fija la misma altura para todas las fotos, aunque las originales sean de tamaños distintos */
+    width: 100%;
     height: 200px;
     /* object-fit: cover recorta la imagen para que llene el espacio sin deformarse */
     object-fit: cover;
+    display: block;
 }
 
 /* ===== ETIQUETA DE CATEGORÍA (flotando sobre la imagen) ===== */
@@ -91,6 +297,12 @@
     color: #5D4037;
     /* margin-bottom separa un poco del texto de detalle que viene abajo */
     margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.65em;
+    line-height: 1.25;
 }
 
 /* Selecciona el texto de detalle (ej: "20 Personas • Bizcocho húmedo") */
@@ -101,6 +313,13 @@
     color: #8d8d8d;
     /* margin-bottom separa del precio/botón que viene abajo */
     margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.5em;
+    line-height: 1.35;
+    flex: 1 1 auto;
 }
 
 /* Selecciona el precio del producto (ej: "$45.000") */
@@ -145,6 +364,10 @@
 /* ------------ PAGINACIÓN ------------ */
 
 /* Selecciona cada botón de la paginación (números y flechas) */
+.paginacion-custom .page-item {
+    border: none;
+}
+
 .paginacion-custom .page-link {
     /* color: café, para que combine con el resto de la marca */
     color: #8B4513;
@@ -165,8 +388,19 @@
     font-weight: 600;
     /* transition suaviza el cambio de color al pasar el mouse */
     transition: background-color 0.2s ease, color 0.2s ease;
+}
 
-    
+.paginacion-custom .page-link:focus,
+.paginacion-custom .page-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.paginacion-custom .page-item.active .page-link:focus,
+.paginacion-custom .page-item.active .page-link:focus-visible {
+    background-color: #8B4513;
+    color: #fff;
+    box-shadow: none;
 }
 
 /* Para eliminar el fondo blanco de los botones de flecha*/
@@ -202,21 +436,108 @@
     text-decoration: none;
     color: inherit;
     display: block;
+    width: 100%;
+    flex-shrink: 0;
 }
 
-/* Evita que "Ordenar por:" y el select se corten en 2 líneas */
 .catalogo-ordenar {
+    display: flex;
+    align-items: center;
     flex-wrap: nowrap;
     flex-shrink: 0;
+    gap: 0.5rem;
 }
 
-.catalogo-ordenar span {
+.catalogo-ordenar-etiqueta {
+    color: #8d6b5a;
+    font-size: 0.82rem;
+    margin: 0;
     white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
 }
 
-.catalogo-ordenar .form-select {
+.catalogo-ordenar-select {
+    appearance: none;
+    -webkit-appearance: none;
     width: auto;
     flex-shrink: 0;
+    min-height: 38px;
+    min-width: 12rem;
+    padding: 0.4rem 2.35rem 0.4rem 1rem;
+    border-radius: 12px;
+    border: 1px solid #ecd9cb;
+    color: #7B4B2A;
+    font-weight: 600;
+    font-size: 0.88rem;
+    line-height: 1.25;
+    background-color: #fffaf8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238B4513' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.catalogo-ordenar-select:hover {
+    border-color: #dfc9bb;
+    background-color: #fff;
+}
+
+.catalogo-ordenar-select:focus,
+.catalogo-ordenar-select:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border-color: #d4b5a5;
+}
+
+/* Animación al cambiar página u orden del catálogo */
+@keyframes catalogo-vista-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes catalogo-tarjeta-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.catalogo-productos-vista {
+    animation: catalogo-vista-entrar 0.32s ease-out both;
+}
+
+.catalogo-productos-vista > .row {
+    align-items: stretch;
+}
+
+.catalogo-producto-celda {
+    animation: catalogo-tarjeta-entrar 0.38s ease-out both;
+    animation-delay: var(--catalogo-retraso, 0ms);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalogo-productos-vista,
+    .catalogo-producto-celda {
+        animation: none;
+    }
 }
 
 /* Tarjeta: oferta y agotado */

@@ -4,6 +4,7 @@ import '../css/catalogo.css'
 import TarjetaProducto from '../components/TarjetaProducto'
 import { categoriasService } from '../services/categoriasService'
 import { productosService } from '../services/productosService'
+import { useTituloDocumento } from '../hooks/useTituloDocumento'
 
 function CategoriaDetalle() {
     const { id } = useParams()
@@ -14,6 +15,13 @@ function CategoriaDetalle() {
         categoriasService.obtenerPorId(id).then((c) => setCategoria(c ?? null))        
         productosService.listarPorCategoria(id).then(setProductos)
     }, [id])
+
+    const tituloPestaña = categoria === undefined
+        ? undefined
+        : categoria === null
+            ? 'Categoría no encontrada'
+            : categoria.nombre
+    useTituloDocumento(tituloPestaña)
 
     if (categoria === undefined) {
         return (

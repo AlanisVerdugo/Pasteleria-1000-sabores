@@ -9,7 +9,7 @@ import { useListado } from '../../hooks/useListado'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
 import { badgeRol } from '../../utils/admin/rolesUsuario'
 import ModalConfirmar from '../../components/admin/ModalConfirmar'
-
+import AvatarUsuario from '../../components/admin/AvatarUsuario'
 
 // Junta usuarios y órdenes para saber quién ya canjeó la torta de cumpleaños este año
 const cargarUsuarios = async () => {
@@ -89,7 +89,11 @@ function UsuariosLista() {
         ) : (
           <Table responsive hover className="adm-tabla align-middle mb-0">
             <thead>
-              <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>RUN</th><th>Rol</th><th>Tipo</th><th>Edad</th><th>Beneficios</th><th>Cumpleaños</th><th>Acciones</th></tr>
+              <tr>
+                <th aria-label="Foto" className="adm-tabla-col-foto" />
+                <th>ID</th><th>Nombre</th><th>Correo</th><th>RUN</th><th>Rol</th><th>Tipo</th><th>Edad</th>
+                <th>Beneficios</th><th>Cumpleaños</th><th>Acciones</th>
+              </tr>
             </thead>
             <tbody>
               {visibles.map((u) => {
@@ -99,6 +103,7 @@ function UsuariosLista() {
                 const { badge, variant } = badgeRol(u.rol)
                 return (
                   <tr key={u.id} data-testid="fila-usuario">
+                    <td className="adm-tabla-col-foto"><AvatarUsuario usuario={u} /></td>
                     <td>{u.id}</td>
                     <td>{u.nombre} {u.apellidos} {soyYo && <Badge bg="info">Tú</Badge>}</td>
                     <td>{u.email}</td>

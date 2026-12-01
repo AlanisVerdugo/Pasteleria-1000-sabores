@@ -9,6 +9,7 @@ import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
 import EstadoOrden from '../../components/admin/EstadoOrden'
 import SelectorEstado from '../../components/admin/SelectorEstado'
 import BoletaDetalle from '../../components/BoletaDetalle'
+import { useTituloDocumento } from '../../hooks/useTituloDocumento'
 
 // Mostrar boleta (/admin/ordenes/:id): reutiliza BoletaDetalle (el mismo que usa p2 en Pago correcto)
 function OrdenDetalle() {
@@ -18,6 +19,8 @@ function OrdenDetalle() {
   const { datos: orden, cargando, error, recargar } = useListado(cargar, null)
   const [mensaje, setMensaje] = useState('')
   const [errorAccion, setErrorAccion] = useState('')
+
+  useTituloDocumento(cargando || !orden ? undefined : `Boleta ${orden.numero}`)
 
   if (cargando) return <p>Cargando boleta...</p>
   if (error) return <Alert variant="danger">{error}</Alert>

@@ -6,13 +6,17 @@ import { useListado } from '../../hooks/useListado'
 import { calcularEdad, calcularDescuento, esCumpleanos } from '../../utils/descuentos'
 import { formatearFecha } from '../../utils/formato'
 import EncabezadoAdmin from '../../components/admin/EncabezadoAdmin'
+import AvatarUsuario from '../../components/admin/AvatarUsuario'
 import { etiquetaRol } from '../../utils/admin/rolesUsuario'
+import { useTituloDocumento } from '../../hooks/useTituloDocumento'
 
 // Mostrar usuario (/admin/usuarios/:id): datos + beneficios calculados (D6/D7)
 function UsuarioDetalle() {
   const { id } = useParams()
   const cargar = useCallback(() => usuariosService.obtenerPorId(id), [id])
   const { datos: u, cargando, error } = useListado(cargar, null)
+
+  useTituloDocumento(cargando || error || !u ? undefined : `${u.nombre} ${u.apellidos}`)
 
   if (cargando) return <p>Cargando...</p>
   if (error) return <Alert variant="danger">{error}</Alert>
@@ -44,17 +48,22 @@ function UsuarioDetalle() {
         <div className="col-lg-7">
           <div className="adm-caja h-100">
             <h2 className="adm-caja-titulo">Datos personales</h2>
-            <ul className="list-unstyled mb-0">
-              <li><strong>RUN:</strong> {u.run}</li>
-              <li>
-                <strong>Fecha de nacimiento:</strong>{' '}
-                {u.fechaNacimiento ? `${formatearFecha(u.fechaNacimiento)} (${calcularEdad(u.fechaNacimiento)} años)` : '—'}
-              </li>
-              <li><strong>Teléfono:</strong> {u.telefono || '—'}</li>
-              <li><strong>Rol:</strong> {etiquetaRol(u.rol)}</li>
-              <li><strong>Tipo:</strong> {u.esDuoc ? 'Estudiante Duoc UC' : 'Normal'}</li>
-              <li><strong>Registrado el:</strong> {u.fechaRegistro ? formatearFecha(u.fechaRegistro) : '—'}</li>
-            </ul>
+            <div className="adm-usuario-datos">
+              <ul className="list-unstyled mb-0 adm-usuario-datos-lista">
+                <li><strong>RUN:</strong> {u.run}</li>
+                <li>
+                  <strong>Fecha de nacimiento:</strong>{' '}
+                  {u.fechaNacimiento ? `${formatearFecha(u.fechaNacimiento)} (${calcularEdad(u.fechaNacimiento)} años)` : '—'}
+                </li>
+                <li><strong>Teléfono:</strong> {u.telefono || '—'}</li>
+                <li><strong>Rol:</strong> {etiquetaRol(u.rol)}</li>
+                <li><strong>Tipo:</strong> {u.esDuoc ? 'Estudiante Duoc UC' : 'Normal'}</li>
+                <li><strong>Registrado el:</strong> {u.fechaRegistro ? formatearFecha(u.fechaRegistro) : '—'}</li>
+              </ul>
+              <div className="adm-usuario-datos-foto">
+                <AvatarUsuario usuario={u} variant="detalle" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="col-lg-5">

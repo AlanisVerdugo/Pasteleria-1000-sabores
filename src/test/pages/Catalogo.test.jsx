@@ -19,7 +19,7 @@ describe('Catalogo', () => {
   test('el buscador filtra por texto', async () => {
     const user = userEvent.setup()
     renderConProviders(<Catalogo />, { ruta: '/productos' })
-    await user.type(screen.getByPlaceholderText('Buscar productos...'), 'mousse')
+    await user.type(screen.getByPlaceholderText('Buscar productos…'), 'mousse')
     expect((await screen.findAllByText('Mousse de Chocolate')).length).toBeGreaterThan(0)
     expect(cantidadMostrada()).toBe('1')
   })
@@ -27,13 +27,13 @@ describe('Catalogo', () => {
   test('sin coincidencias muestra el aviso', async () => {
     const user = userEvent.setup()
     renderConProviders(<Catalogo />, { ruta: '/productos' })
-    await user.type(screen.getByPlaceholderText('Buscar productos...'), 'zzzz')
+    await user.type(screen.getByPlaceholderText('Buscar productos…'), 'zzzz')
     expect(await screen.findByText(/no se encontraron productos/i)).toBeInTheDocument()
   })
 
   test('lee la búsqueda desde la URL (?q=)', async () => {
     renderConProviders(<Catalogo />, { ruta: '/productos?q=mousse' })
-    expect(screen.getByPlaceholderText('Buscar productos...')).toHaveValue('mousse')
+    expect(screen.getByPlaceholderText('Buscar productos…')).toHaveValue('mousse')
     expect((await screen.findAllByText('Mousse de Chocolate')).length).toBeGreaterThan(0)
   })
 })

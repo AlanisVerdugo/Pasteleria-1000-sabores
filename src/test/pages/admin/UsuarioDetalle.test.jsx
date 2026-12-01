@@ -19,6 +19,12 @@ describe('UsuarioDetalle', () => {
     expect(screen.getByText('50%')).toBeInTheDocument()
     expect(screen.getByText(/Mayor de 50 años/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Historial de compras/ })).toHaveAttribute('href', '/admin/usuarios/2/compras')
+    expect(screen.getByLabelText(/Foto de Rosa Muñoz Díaz/)).toHaveTextContent('R')
+  })
+
+  test('muestra la foto de perfil si el usuario tiene una (Admin)', async () => {
+    renderConProviders(rutas, { ruta: '/admin/usuarios/1', usuario: { id: 1 } })
+    expect(await screen.findByRole('img', { name: /Foto de Admin Mil Sabores/ })).toBeInTheDocument()
   })
 
   test('una estudiante Duoc de cumpleaños hoy tiene la torta gratis (Camila)', async () => {

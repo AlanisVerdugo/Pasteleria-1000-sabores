@@ -59,29 +59,32 @@ function Catalogo() {
     const totalPaginas = Math.max(1, Math.ceil(productosOrdenados.length / POR_PAGINA))
     const paginaActual = Math.min(pagina, totalPaginas)
     const productosPagina = productosOrdenados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)
+    const puedeLimpiar = Boolean(texto.trim() || categoriaId || forma || personas)
+    const vistaProductosKey = `${paginaActual}-${orden}`
 
     return (
         <main>
             <section className="container py-5">
 
-                <div className="d-flex flex-wrap justify-content-between align-items-start mb-4">
-                    <div>
-                        <h1 style={{ fontFamily: "'Caveat',cursive", color: '#7B4B2A' }}>Nuestro Catálogo</h1>
-                        <p className="text-muted">Descubre la tradición en cada bocado.</p>
+                <header className="catalogo-encabezado">
+                    <div className="catalogo-encabezado-texto">
+                        <h1 className="catalogo-titulo">Nuestro Catálogo</h1>
+                        <p className="catalogo-subtitulo">Descubre la tradición en cada bocado.</p>
                     </div>
 
-                    <div className="input-group catalogo-buscador">
-                        <span className="input-group-text bg-white"><i className="bi bi-search"></i></span>
+                    <label className="catalogo-buscador" htmlFor="inputBuscarProducto">
+                        <span className="visually-hidden">Buscar productos</span>
+                        <i className="bi bi-search catalogo-buscador-icono" aria-hidden="true"></i>
                         <input
-                            type="text"
-                            className="form-control"
+                            type="search"
+                            className="catalogo-buscador-input"
                             id="inputBuscarProducto"
-                            placeholder="Buscar productos..."
+                            placeholder="Buscar productos…"
                             value={texto}
                             onChange={(e) => cambiarTexto(e.target.value)}
                         />
-                    </div>
-                </div>
+                    </label>
+                </header>
 
                 <div className="row">
 
@@ -90,23 +93,28 @@ function Catalogo() {
                             categoriaId={categoriaId}
                             forma={forma}
                             personas={personas}
+                            puedeLimpiar={puedeLimpiar}
                             onCambiar={cambiarFiltro}
                             onLimpiar={limpiarFiltros}
                         />
                     </aside>
 
                     <div className="col-lg-9">
-                        <div className="d-flex justify-content-between align-items-center bg-white rounded-4 p-3 mb-4 shadow-sm">
+                        <div className="catalogo-resultados-barra">
+                            <span className="catalogo-resultados-conteo">
+                                Mostrando <strong>{productosOrdenados.length}</strong> productos
+                            </span>
 
-                            <span>Mostrando <strong>{productosOrdenados.length}</strong> productos</span>
-
-                            <div className="d-flex align-items-center gap-2 catalogo-ordenar">
-                                <span className="text-muted small">Ordenar por:</span>
+                            <div className="catalogo-ordenar">
+                                <label className="catalogo-ordenar-etiqueta" htmlFor="catalogo-orden">Ordenar por</label>
                                 <select
-                                    className="form-select form-select-sm border-0"
-                                    style={{ color: '#7B4B2A', fontWeight: 600 }}
+                                    id="catalogo-orden"
+                                    className="catalogo-ordenar-select"
                                     value={orden}
-                                    onChange={(e) => setOrden(e.target.value)}
+                                    onChange={(e) => {
+                                        setOrden(e.target.value)
+                                        setPagina(1)
+                                    }}
                                 >
                                     <option value="recomendados">Recomendados</option>
                                     <option value="precio-asc">Precio: menor a mayor</option>
@@ -118,10 +126,23 @@ function Catalogo() {
                         {cargando ? (
                             <p className="text-center text-muted mt-4">Cargando productos...</p>
                         ) : productosPagina.length > 0 ? (
-                            <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-                                {productosPagina.map((p) => (
-                                    <TarjetaProducto key={p.codigo} producto={p} />
-                                ))}
+                            <div
+                                key={vistaProductosKey}
+                                className="catalogo-productos-vista"
+                                aria-live="polite"
+                                aria-atomic="true"
+                            >
+                                <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                                    {productosPagina.map((p, indice) => (
+                                        <div
+                                            key={p.codigo}
+                                            className="col catalogo-producto-celda"
+                                            style={{ '--catalogo-retraso': `${indice * 45}ms` }}
+                                        >
+                                            <TarjetaProducto producto={p} sinColumna />
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         ) : (
                             <p className="text-center text-muted mt-4">

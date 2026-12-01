@@ -13,6 +13,8 @@ describe('UsuariosLista', () => {
     expect(filas).toHaveLength(4)
     expect(screen.queryByText('admin123')).not.toBeInTheDocument()
     expect(within(filas[3]).getByText('Duoc UC')).toBeInTheDocument() // Camila
+    expect(within(filas[0]).getByRole('img', { name: /Foto de Admin/ })).toBeInTheDocument()
+    expect(within(filas[1]).getByLabelText(/Foto de Rosa/)).toHaveTextContent('R')
   })
 
   test('el admin no puede eliminarse a sí mismo', async () => {
